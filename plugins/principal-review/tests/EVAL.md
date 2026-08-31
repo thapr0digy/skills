@@ -11,4 +11,4 @@ LLM judgment is not deterministically unit-testable, so verify the reviewer by h
 Record the date and outcome below on each run.
 
 ## Runs
-- (none yet)
+- 2026-08-31: Deterministic suite (`tests/run-all.sh`) PASS, shellcheck clean. LLM reviewer eval against the fixtures NOT yet run - deferred to a Claude Code session where subagent dispatch is available. Run steps 1-4 above there to complete verification.
