@@ -2,5 +2,5 @@
   "name": "principal-review",
   "version": "0.1.0",
   "description": "Two-gate principal-engineer quality check: a design-time skill that reviews an approach for scalability and maintainability before code, and a Stop-hook code gate that reviews the diff for performance and spaghetti anti-patterns before a task completes.",
-  "author": { "name": "jgalindo" }
+  "author": { "name": "thapr0digy" }
 }
