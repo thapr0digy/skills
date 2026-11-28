@@ -38,6 +38,12 @@ Flag each of these, quoting the exact text or naming the element:
 
 When in doubt, drop it. Fewer elements beat clever ones.
 
+**Calm is not flat.** Remove noise, never hierarchy. Keep (or add) a few designed elements that
+carry meaning: a filled badge for what matters most, a progress or urgency meter, icons with words,
+soft step chips for a route. Prefer fills and weight over borders. A fix that turns every row into
+same-weight plain text has failed. Every before/after must look more designed, not just emptier.
+
+
 ## Process
 
 1. **Find the routes.** Use the app's own UI check walk list if it has one (every route plus seeded
