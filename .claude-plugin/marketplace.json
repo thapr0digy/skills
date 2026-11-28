@@ -151,6 +151,15 @@
         "name": "thapr0digy"
       },
       "source": "./plugins/principal-review"
+    },
+    {
+      "name": "polish-review",
+      "version": "0.1.0",
+      "description": "Hyper-critical polish review of every page in an app: scores each page for calm at phone and desktop width, names what makes it busy, wordy or unpolished, sketches before/after designs and groups the fixes into phases.",
+      "author": {
+        "name": "thapr0digy"
+      },
+      "source": "./plugins/polish-review"
     }
   ]
 }

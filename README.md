@@ -29,6 +29,7 @@ Then install individual plugins:
 | Plugin | Description |
 |--------|-------------|
 | [verify-spec](plugins/verify-spec/) | Reality-checks a freshly written spec/plan against code, docs, and API specs using parallel read-only agents, then applies approved corrections. Wired into the superpowers brainstorming/writing-plans pipeline. |
+| [polish-review](plugins/polish-review/) | Hyper-critical polish review of every page: scores calm at phone and desktop width, names what makes a page busy or unpolished, sketches before/after designs and phases the fixes. |
 
 ### Penetration Testing Suite
 
