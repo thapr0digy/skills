@@ -1,0 +1,8 @@
+{
+  "name": "review-prompts",
+  "version": "0.1.0",
+  "description": "Opinionated slash-command wrappers around review-style skills. Each command names a specific skill to invoke and layers prompt-level overrides (mandatory adversarial passes, per-platform threat models, defense-precondition enumeration) on top.",
+  "author": {
+    "name": "thapr0digy"
+  }
+}
