@@ -1,0 +1,8 @@
+{
+  "name": "music-production",
+  "version": "0.1.0",
+  "description": "Music production workflow skills for DAW-based projects (Ableton, Logic, FL). Currently includes track-intake, a structured creative-direction interview to run before placing the first clip.",
+  "author": {
+    "name": "thapr0digy"
+  }
+}

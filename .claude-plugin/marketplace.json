@@ -5,7 +5,7 @@
   },
   "metadata": {
     "version": "1.0.0",
-    "description": "Claude Code plugins for security analysis and vulnerability scanning"
+    "description": "Claude Code plugins for security analysis, vulnerability scanning, and music production workflows"
   },
   "plugins": [
     {
@@ -133,6 +133,33 @@
         "name": "thapr0digy"
       },
       "source": "./plugins/dangerous-bash-guard"
+    },
+    {
+      "name": "threat-modeling",
+      "version": "3.2.0",
+      "description": "AI-native 8-phase STRIDE threat modeling skill. Produces risk assessment reports, DFD diagrams, threat inventories, attack path validation, mitigation plans, and pentest plans. Supports --output=<path> for custom output directory. Adapted from fr33d3m0n/threat-modeling (BSD-3-Clause).",
+      "author": {
+        "name": "thapr0digy"
+      },
+      "source": "./plugins/threat-modeling"
+    },
+    {
+      "name": "review-prompts",
+      "version": "0.1.0",
+      "description": "Opinionated slash-command wrappers around review-style skills. Each command names a specific skill to invoke and layers prompt-level overrides (mandatory adversarial passes, per-platform threat models, defense-precondition enumeration) on top.",
+      "author": {
+        "name": "thapr0digy"
+      },
+      "source": "./plugins/review-prompts"
+    },
+    {
+      "name": "music-production",
+      "version": "0.1.0",
+      "description": "Music production workflow skills for DAW-based projects (Ableton, Logic, FL Studio). Currently includes track-intake — a structured creative-direction interview run before placing the first clip, covering genre/sub-style, key, structure, progressive intensity, sample sources, and synth plugin format.",
+      "author": {
+        "name": "thapr0digy"
+      },
+      "source": "./plugins/music-production"
     },
     {
       "name": "verify-spec",

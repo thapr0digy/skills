@@ -1,0 +1,782 @@
+# Threat Modeling Skill | Version 3.2.0 (20260512a) | https://github.com/fr33d3m0n/threat-modeling | License: BSD-3-Clause
+
+# Completeness Validation Rules Knowledge Base
+# Phase 2 DFD/CFD Analysis Enhancement
+# Version: 1.1
+# Source: Security Audit Standards + Threat Modeling Best Practices
+# Purpose: Provide validation checklist for Phase 2 analysis completeness
+#
+# Changelog:
+# - v1.1 (2026-01-26): Added data_flow_tracing_hints section with heuristic
+#   guidance for Sub-phase 2.2 (Data Flow Tracing). Provides propagation and
+#   transformation tracking patterns, taint analysis concepts, and implicit
+#   data flow detection.
+# - v1.0 (Initial): Core completeness validation rules
+
+version: "1.1"
+description: "Phase 2 completeness validation rules - ensure comprehensive analysis coverage"
+
+# =============================================================================
+# INTERFACE COMPLETENESS RULES
+# =============================================================================
+interface_completeness:
+  description: "Interface discovery completeness validation"
+
+  mandatory_checks:
+    - id: "IC-001"
+      rule: "Every route definition file is analyzed"
+      verification: "count(analyzed_route_files) == count(detected_route_files)"
+      severity: "BLOCKING"
+      remediation: "Re-scan unanalyzed route files"
+
+    - id: "IC-002"
+      rule: "Every HTTP endpoint has a corresponding handler"
+      verification: "endpoints.all(e => e.handler != null)"
+      severity: "BLOCKING"
+      remediation: "Trace the mapping from routes to handler functions"
+
+    - id: "IC-003"
+      rule: "Every dynamic route parameter has a type annotation"
+      verification: "path_params.all(p => p.type != 'unknown')"
+      severity: "WARNING"
+      remediation: "Infer parameter types via code analysis"
+
+    - id: "IC-004"
+      rule: "All HTTP methods are identified"
+      verification: "endpoints.all(e => e.methods.length > 0)"
+      severity: "BLOCKING"
+      remediation: "Check the methods parameter in route definitions"
+
+  discovery_checklist:
+    external_interfaces:
+      - "REST API endpoints (/api/*, /v*/)"
+      - "GraphQL endpoints (/graphql)"
+      - "gRPC service definitions (*.proto)"
+      - "WebSocket endpoints (/ws, /socket.io)"
+      - "OAuth/SSO callbacks (/callback, /oauth/)"
+      - "Webhook receivers"
+      - "File upload endpoints"
+      - "Static file serving"
+
+    internal_interfaces:
+      - "Service-to-service RPC calls"
+      - "Message queue consumers"
+      - "Event handlers"
+      - "Scheduled task triggers"
+      - "Background job entry points"
+
+    hidden_interfaces:
+      - "Health checks (/health, /ready, /live)"
+      - "Documentation endpoints (/docs, /swagger, /openapi)"
+      - "Debug endpoints (/debug, /_debug)"
+      - "Management endpoints (/admin, /actuator)"
+      - "Internal APIs (/internal/*, /_*)"
+
+  coverage_thresholds:
+    minimum: 0.95  # 95% interface discovery rate
+    target: 0.99   # 99% target coverage
+
+# =============================================================================
+# DATA FLOW COMPLETENESS RULES
+# =============================================================================
+data_flow_completeness:
+  description: "Data flow tracing completeness validation"
+
+  mandatory_checks:
+    - id: "DF-001"
+      rule: "Every L1 interface has complete data flow tracing"
+      verification: "L1_interfaces.all(i => i.has_complete_data_flow)"
+      severity: "BLOCKING"
+      remediation: "Add data flow analysis for missing interfaces"
+
+    - id: "DF-002"
+      rule: "Every data entry point is traced to its exit"
+      verification: "entry_points.all(e => e.exit_points.length > 0)"
+      severity: "BLOCKING"
+      remediation: "Trace the complete data lifecycle"
+
+    - id: "DF-003"
+      rule: "Sensitive data fields are labeled"
+      verification: "sensitive_fields.all(f => f.classification != null)"
+      severity: "WARNING"
+      remediation: "Identify using the sensitive data pattern library"
+
+    - id: "DF-004"
+      rule: "Data transformation nodes are identified"
+      verification: "data_flows.all(f => f.transforms.length >= 0)"
+      severity: "WARNING"
+      remediation: "Identify transformations such as validation, encryption, encoding"
+
+  tracing_checklist:
+    input_sources:
+      - "HTTP request body (JSON, Form, Multipart)"
+      - "URL parameters (Path, Query)"
+      - "Request headers (Authorization, Cookie)"
+      - "File uploads"
+      - "WebSocket messages"
+      - "External API responses"
+      - "Message queue messages"
+      - "Database reads"
+
+    output_sinks:
+      - "HTTP responses"
+      - "Database writes"
+      - "File storage"
+      - "External API calls"
+      - "Message queue sends"
+      - "Log output"
+      - "Email/notification sends"
+
+    transform_types:
+      security_relevant:
+        - "Input validation"
+        - "Input sanitization"
+        - "Password hashing"
+        - "Data encryption"
+        - "Output encoding"
+        - "Data masking"
+      business:
+        - "Format conversion"
+        - "Data mapping"
+        - "Aggregation computation"
+        - "Business rule processing"
+
+  sensitive_data_flows:
+    must_trace:
+      - "Passwords from input to storage"
+      - "Authentication token generation and transmission"
+      - "PII data processing path"
+      - "Payment information processing path"
+      - "API key/secret usage"
+
+# =============================================================================
+# CALL FLOW COMPLETENESS RULES
+# =============================================================================
+call_flow_completeness:
+  description: "Call flow analysis completeness validation"
+
+  mandatory_checks:
+    - id: "CF-001"
+      rule: "Every L1 interface has a call chain"
+      verification: "L1_interfaces.all(i => i.call_chain != null)"
+      severity: "BLOCKING"
+      remediation: "Trace the complete call path from entry to exit"
+
+    - id: "CF-002"
+      rule: "Security checkpoints are identified"
+      verification: "call_chains.all(c => c.security_checkpoints != null)"
+      severity: "BLOCKING"
+      remediation: "Scan using the security checkpoint pattern library"
+
+    - id: "CF-003"
+      rule: "Exception handling paths are traced"
+      verification: "call_chains.all(c => c.exception_paths != null)"
+      severity: "WARNING"
+      remediation: "Identify try-except/try-catch blocks"
+
+    - id: "CF-004"
+      rule: "Cross-service calls are identified"
+      verification: "service_calls.all(c => c.is_cross_service_marked)"
+      severity: "WARNING"
+      remediation: "Mark HTTP/gRPC/message queue calls"
+
+  analysis_checklist:
+    call_chain_elements:
+      - "Entry function (Controller/Handler)"
+      - "Middleware/interceptor"
+      - "Business service layer"
+      - "Data access layer"
+      - "External service calls"
+
+    security_checkpoints:
+      must_identify:
+        - "Authentication check"
+        - "Authorization check"
+        - "Input validation"
+        - "Rate limiting"
+        - "CSRF protection"
+        - "Logging and audit"
+
+    exception_handling:
+      - "Authentication failure handling"
+      - "Authorization failure handling"
+      - "Validation failure handling"
+      - "Business exception handling"
+      - "System exception handling"
+
+  security_coverage:
+    authentication_coverage:
+      rule: "Protected endpoints all have authentication checks"
+      threshold: 1.0  # 100%
+
+    authorization_coverage:
+      rule: "Write operations all have authorization checks"
+      threshold: 1.0  # 100%
+
+    validation_coverage:
+      rule: "User input is all validated"
+      threshold: 0.95  # 95%
+
+# =============================================================================
+# TRUST BOUNDARY COMPLETENESS RULES
+# =============================================================================
+trust_boundary_completeness:
+  description: "Trust boundary annotation completeness validation"
+
+  mandatory_checks:
+    - id: "TB-001"
+      rule: "All L1 interfaces are marked as untrusted entry points"
+      verification: "L1_interfaces.all(i => i.trust_level == 'untrusted')"
+      severity: "BLOCKING"
+      remediation: "Mark external entry points as untrusted"
+
+    - id: "TB-002"
+      rule: "Database access points are marked as trust boundaries"
+      verification: "data_stores.all(d => d.boundary_marked)"
+      severity: "BLOCKING"
+      remediation: "Mark data layer boundaries"
+
+    - id: "TB-003"
+      rule: "Cross-service calls are marked as boundary crossings"
+      verification: "service_calls.all(c => c.boundary_crossing_marked)"
+      severity: "WARNING"
+      remediation: "Mark inter-service communication boundaries"
+
+    - id: "TB-004"
+      rule: "Every trust boundary has protective measures"
+      verification: "trust_boundaries.all(b => b.protection != null)"
+      severity: "WARNING"
+      remediation: "Identify security controls at the boundary"
+
+  boundary_types:
+    external_to_internal:
+      description: "External requests entering the system"
+      expected_protection:
+        - "Authentication"
+        - "Input validation"
+        - "Rate limiting"
+
+    internal_to_data:
+      description: "Application accessing data storage"
+      expected_protection:
+        - "Parameterized queries"
+        - "Principle of least privilege"
+        - "Connection encryption"
+
+    service_to_service:
+      description: "Inter-service communication"
+      expected_protection:
+        - "Service authentication"
+        - "Transport encryption"
+        - "Request signing"
+
+    internal_to_external:
+      description: "System calling external services"
+      expected_protection:
+        - "TLS verification"
+        - "Timeout configuration"
+        - "Retry policy"
+
+# =============================================================================
+# DFD-CFD CROSS VALIDATION RULES
+# =============================================================================
+cross_validation:
+  description: "DFD/CFD cross-validation rules"
+
+  mandatory_checks:
+    - id: "XV-001"
+      rule: "Every data flow has a corresponding call flow"
+      verification: "data_flows.all(df => call_flows.exists(cf => cf.covers(df)))"
+      severity: "WARNING"
+      remediation: "Add missing call flow analysis"
+
+    - id: "XV-002"
+      rule: "Sensitive DFD nodes have security checks in CFD"
+      verification: "sensitive_nodes.all(n => n.has_security_check_in_cfd)"
+      severity: "BLOCKING"
+      remediation: "Verify that sensitive data handling is protected"
+
+    - id: "XV-003"
+      rule: "CFD security checkpoints have corresponding data flows in DFD"
+      verification: "security_checkpoints.all(c => c.protects_data_flow)"
+      severity: "WARNING"
+      remediation: "Confirm security controls actually protect data"
+
+  correlation_checks:
+    - check: "Authentication checks cover identity data flows"
+      dfd_element: "identity_data_flow"
+      cfd_requirement: "authentication_checkpoint"
+
+    - check: "Authorization checks cover permission data flows"
+      dfd_element: "permission_data_flow"
+      cfd_requirement: "authorization_checkpoint"
+
+    - check: "Validation checks cover user input flows"
+      dfd_element: "user_input_flow"
+      cfd_requirement: "validation_checkpoint"
+
+    - check: "Encryption covers sensitive data flows"
+      dfd_element: "sensitive_data_flow"
+      cfd_requirement: "encryption_checkpoint"
+
+# =============================================================================
+# DATA STORE COMPLETENESS RULES
+# =============================================================================
+data_store_completeness:
+  description: "Data store discovery completeness validation"
+
+  mandatory_checks:
+    - id: "DS-001"
+      rule: "Every data store has an access path"
+      verification: "data_stores.all(d => d.access_paths.length > 0)"
+      severity: "BLOCKING"
+      remediation: "Trace data store access patterns"
+
+    - id: "DS-002"
+      rule: "Sensitive data stores are labeled"
+      verification: "sensitive_stores.all(s => s.classification != null)"
+      severity: "BLOCKING"
+      remediation: "Identify tables/collections that store sensitive data"
+
+    - id: "DS-003"
+      rule: "Every data store has security configuration analysis"
+      verification: "data_stores.all(d => d.security_config != null)"
+      severity: "WARNING"
+      remediation: "Analyze encryption, backup, and access control configuration"
+
+  discovery_checklist:
+    - "Primary databases (PostgreSQL, MySQL, MongoDB)"
+    - "Cache systems (Redis, Memcached)"
+    - "File storage (S3, local filesystem)"
+    - "Message queues (RabbitMQ, Kafka)"
+    - "Search engines (Elasticsearch)"
+    - "Session storage"
+    - "Log storage"
+    - "Backup storage"
+
+# =============================================================================
+# INPUT MODALITY COMPLETENESS
+# =============================================================================
+input_modality_completeness:
+  description: "Input modality coverage completeness"
+
+  mandatory_checks:
+    - id: "IM-001"
+      rule: "All input types for each interface are identified"
+      verification: "interfaces.all(i => i.input_modalities.complete)"
+      severity: "WARNING"
+      remediation: "Analyze function signatures to identify all input types"
+
+  modality_types:
+    - "Path parameters (path_params)"
+    - "Query parameters (query_params)"
+    - "Request body (json_body, form_data, xml_body)"
+    - "File uploads (multipart)"
+    - "Request headers (headers)"
+    - "Cookie"
+    - "WebSocket messages"
+
+  per_modality_checks:
+    path_params:
+      - "Whether parameter types are correct"
+      - "Whether validation rules exist"
+    query_params:
+      - "Whether default values exist"
+      - "Whether validation rules exist"
+    request_body:
+      - "Whether a schema definition exists"
+      - "Whether required fields are marked"
+    file_upload:
+      - "File type restrictions"
+      - "File size restrictions"
+    headers:
+      - "Whether required headers are marked"
+      - "Whether security-related headers are identified"
+
+# =============================================================================
+# QUALITY GATES
+# =============================================================================
+quality_gates:
+  description: "Phase 2 quality gate thresholds"
+
+  pass_criteria:
+    interface_coverage:
+      minimum: 0.95
+      description: "Interface discovery coverage rate"
+
+    data_flow_coverage:
+      minimum: 1.0
+      description: "L1 interface data flow tracing coverage rate"
+
+    call_flow_coverage:
+      minimum: 1.0
+      description: "L1 interface call flow coverage rate"
+
+    security_checkpoint_identification:
+      minimum: 0.90
+      description: "Security checkpoint identification rate"
+
+    sensitive_data_marking:
+      minimum: 0.90
+      description: "Sensitive data labeling rate"
+
+    trust_boundary_coverage:
+      minimum: 1.0
+      description: "Trust boundary annotation coverage rate"
+
+    dfd_cfd_consistency:
+      minimum: 0.95
+      description: "DFD-CFD consistency"
+
+  blocking_failures:
+    - "Interface coverage < 90%"
+    - "L1 interface without data flow tracing"
+    - "L1 interface without call flow"
+    - "Trust boundaries not annotated"
+    - "Sensitive data handling without security checks"
+
+  warning_conditions:
+    - "Interface coverage 90-95%"
+    - "Security checkpoint coverage < 90%"
+    - "Sensitive data labeling < 90%"
+    - "DFD-CFD inconsistencies exist"
+
+# =============================================================================
+# HEURISTIC VALIDATION HINTS
+# =============================================================================
+heuristic_hints:
+  common_gaps:
+    interface_gaps:
+      - "Older versions of versioned APIs (/v1/* discovered but /v0/* missed)"
+      - "Internal debug interfaces (/_debug, /actuator)"
+      - "Dynamically registered routes"
+      - "WebSocket upgrade endpoints"
+
+    data_flow_gaps:
+      - "Sensitive data leakage in error responses"
+      - "Sensitive data in logs"
+      - "Sensitive data in cache"
+      - "Data in external API calls"
+
+    call_flow_gaps:
+      - "Security checks in asynchronous processing"
+      - "Permission checks in scheduled tasks"
+      - "Authentication in event handlers"
+      - "Validation in callback functions"
+
+    trust_boundary_gaps:
+      - "Implicit trust between internal services"
+      - "Boundaries with third-party SDKs"
+      - "Boundaries of plugins/extensions"
+
+  validation_sequence:
+    - "1. Verify all route files have been analyzed"
+    - "2. Verify L1 interface completeness"
+    - "3. Verify data flow tracing is complete"
+    - "4. Verify call flow coverage"
+    - "5. Verify security checkpoint identification"
+    - "6. Verify trust boundary annotation"
+    - "7. Perform DFD-CFD cross-validation"
+    - "8. Generate validation report"
+
+  remediation_priority:
+    critical:
+      - "Uncovered L1 interfaces"
+      - "Sensitive data flows without protection"
+      - "Missing authentication/authorization"
+    high:
+      - "Insufficient security checkpoint coverage"
+      - "Sensitive data not labeled"
+    medium:
+      - "DFD-CFD inconsistency"
+      - "Incomplete input modality coverage"
+    low:
+      - "Incomplete internal interface coverage"
+      - "Missing non-security-related metadata"
+
+# =============================================================================
+# DATA FLOW TRACING HINTS (Sub-phase 2.2)
+# =============================================================================
+# Purpose: Heuristic guidance for LLM to trace data propagation and
+#          transformations. LLM naturally understands code semantics;
+#          these hints help identify security-relevant flow patterns.
+# Note: This is NOT a deterministic script - it's guidance for Claude's
+#       semantic understanding during code review.
+
+data_flow_tracing_hints:
+  description: "Data flow tracing heuristic hints - help identify data propagation and transformations"
+
+  # ---------------------------------------------------------------------------
+  # PROPAGATION PATTERNS
+  # ---------------------------------------------------------------------------
+  propagation_patterns:
+    description: "How data propagates from one location to another"
+
+    direct_assignment:
+      description: "Direct assignment propagation"
+      examples:
+        - "user_input = request.data"
+        - "result = process(input)"
+        - "output = transform(data)"
+      trace_hint: "Trace variable assignment chains to identify data origins"
+
+    function_parameter:
+      description: "Function parameter passing"
+      examples:
+        - "def process(user_data): ..."
+        - "service.handle(request)"
+        - "await fetch(url, body=data)"
+      trace_hint: "Trace function calls to identify how data passes through parameters"
+
+    return_value:
+      description: "Function return value"
+      examples:
+        - "result = validate(input)"
+        - "user = await get_user(token)"
+      trace_hint: "Trace how return values are used by subsequent code"
+
+    container_spread:
+      description: "Container data spread"
+      examples:
+        - "{**request.data}"
+        - "[...items, new_item]"
+        - "Object.assign({}, data)"
+      trace_hint: "Note that object/array spread may propagate sensitive fields"
+
+    attribute_access:
+      description: "Attribute access"
+      examples:
+        - "user.password"
+        - "request.headers['Authorization']"
+        - "data['api_key']"
+      trace_hint: "Trace object attribute access, especially for sensitive fields"
+
+  # ---------------------------------------------------------------------------
+  # TRANSFORMATION PATTERNS
+  # ---------------------------------------------------------------------------
+  transformation_patterns:
+    description: "How data is transformed (security-related transformations require special attention)"
+
+    security_transformations:
+      description: "Security-related data transformations"
+      patterns:
+        hashing:
+          indicators: ["hash", "bcrypt", "argon2", "pbkdf2", "sha256"]
+          purpose: "One-way transformation of passwords/sensitive data"
+          security_note: "Verify use of secure algorithms and salts"
+
+        encryption:
+          indicators: ["encrypt", "cipher", "aes", "rsa", "fernet"]
+          purpose: "Reversible encryption protection"
+          security_note: "Trace key management and decryption locations"
+
+        encoding:
+          indicators: ["encode", "base64", "url_encode", "html_escape"]
+          purpose: "Format conversion"
+          security_note: "Encoding is not encryption; data may still leak"
+
+        sanitization:
+          indicators: ["sanitize", "clean", "strip", "escape", "purify"]
+          purpose: "Remove/escape dangerous content"
+          security_note: "Verify sanitization is completed before use"
+
+        validation:
+          indicators: ["validate", "check", "verify", "is_valid"]
+          purpose: "Verify data matches expectations"
+          security_note: "After validation failure, data should not continue to flow"
+
+        masking:
+          indicators: ["mask", "redact", "obfuscate", "anonymize"]
+          purpose: "Hide sensitive information"
+          security_note: "Verify masked information cannot be recovered"
+
+    business_transformations:
+      description: "Business-related data transformations"
+      patterns:
+        - "Format conversion (JSON → XML, protobuf)"
+        - "Data mapping (DTO → Entity)"
+        - "Aggregation computation (sum, avg, count)"
+        - "Serialization/deserialization"
+        - "Compression/decompression"
+
+  # ---------------------------------------------------------------------------
+  # TAINT TRACKING CONCEPTS
+  # ---------------------------------------------------------------------------
+  taint_tracking:
+    description: "Taint tracking concepts - help understand changes in data trust levels"
+
+    taint_sources:
+      description: "Taint sources (untrusted data entry points)"
+      categories:
+        user_input:
+          - "request.body"
+          - "request.params"
+          - "request.query"
+          - "request.headers"
+          - "request.cookies"
+          - "websocket.message"
+        external_data:
+          - "api_response"
+          - "file_content"
+          - "database_result (from user-provided query)"
+          - "message_queue_payload"
+        environment:
+          - "environment variables (if user-controllable)"
+          - "config (if from external source)"
+
+    taint_sinks:
+      description: "Taint sinks (sensitive operations)"
+      categories:
+        code_execution:
+          patterns: ["dynamic code evaluation", "shell command execution"]
+          security_risk: "Code injection"
+        database:
+          patterns: ["raw SQL queries", "ORM with raw expressions"]
+          security_risk: "SQL injection"
+        file_system:
+          patterns: ["file open with path", "file read/write operations"]
+          security_risk: "Path traversal"
+        network:
+          patterns: ["HTTP requests with user URL", "fetch operations"]
+          security_risk: "SSRF"
+        output:
+          patterns: ["response rendering", "logging statements"]
+          security_risk: "XSS/information disclosure"
+
+    sanitizers:
+      description: "Sanitizers (reduce or remove taint)"
+      examples:
+        - "parameterized query (SQL)"
+        - "html_escape (XSS)"
+        - "path validation (path traversal)"
+        - "URL validation (SSRF)"
+        - "schema validation (general)"
+      trace_hint: "Verify sanitizers sit between taint sources and sinks"
+
+  # ---------------------------------------------------------------------------
+  # IMPLICIT DATA FLOWS
+  # ---------------------------------------------------------------------------
+  implicit_flows:
+    description: "Implicit data flows - data propagation that does not go through direct assignment"
+
+    patterns:
+      control_flow_based:
+        description: "Control-flow-based implicit propagation"
+        example: |
+          if is_admin(user):  # user.role implicitly propagates to subsequent logic
+              perform_admin_action()
+        trace_hint: "Conditional branches may leak data attribute information"
+
+      timing_based:
+        description: "Timing-based implicit propagation"
+        example: "Password comparison timing may leak information"
+        trace_hint: "Password comparison should use constant-time comparison"
+
+      error_based:
+        description: "Error-based implicit propagation"
+        example: "Error messages distinguish between 'user does not exist' and 'wrong password'"
+        trace_hint: "Error messages may leak internal state"
+
+      logging_based:
+        description: "Implicit propagation through logs"
+        example: "Logs record usernames or request parameters"
+        trace_hint: "Logs may contain sensitive data"
+
+  # ---------------------------------------------------------------------------
+  # AI/LLM SPECIFIC DATA FLOWS
+  # ---------------------------------------------------------------------------
+  ai_llm_data_flows:
+    description: "Data flow patterns specific to AI/LLM applications"
+
+    prompt_data_flow:
+      description: "How user input flows into the prompt"
+      patterns:
+        - "user_message → prompt_template → llm_call"
+        - "context_documents → system_prompt"
+        - "chat_history → conversation_context"
+      trace_hint: "Trace how user input is embedded into the prompt"
+
+    rag_data_flow:
+      description: "RAG retrieval data flow"
+      patterns:
+        - "query → embedding → vector_search → documents"
+        - "documents → context_window → llm_response"
+      trace_hint: "Trace how retrieval results enter the LLM context"
+
+    tool_data_flow:
+      description: "Tool invocation data flow"
+      patterns:
+        - "llm_output → tool_args → tool_execution → llm_input"
+        - "function_result → llm_context"
+      trace_hint: "Trace how LLM output triggers tool invocations"
+
+    agent_data_flow:
+      description: "Inter-agent data flow"
+      patterns:
+        - "agent_a.output → agent_b.input"
+        - "shared_memory → multiple_agents"
+        - "supervisor_feedback → worker_agent"
+      trace_hint: "Trace inter-agent communication and shared state"
+
+  # ---------------------------------------------------------------------------
+  # TRACING STRATEGY
+  # ---------------------------------------------------------------------------
+  tracing_strategy:
+    description: "Data flow tracing strategy recommendations"
+
+    approach:
+      - step: "1. Identify entry points"
+        action: "Start from L1 interfaces in interface_inventory"
+
+      - step: "2. Identify sensitive data"
+        action: "Label sensitive fields such as PII, credentials, keys"
+
+      - step: "3. Forward tracing"
+        action: "Trace data from entry to all usage points"
+
+      - step: "4. Mark transformations"
+        action: "Identify security transformations data passes through"
+
+      - step: "5. Identify sinks"
+        action: "Mark final storage/output locations of data"
+
+      - step: "6. Verify protection"
+        action: "Confirm sensitive data has appropriate protection before reaching sinks"
+
+    priority_order:
+      - "Authentication credential flow (passwords, tokens)"
+      - "PII data flow (name, email, national ID)"
+      - "Financial data flow (payment, account)"
+      - "API key/secret flow"
+      - "General user input"
+
+  # ---------------------------------------------------------------------------
+  # COMMON PITFALLS
+  # ---------------------------------------------------------------------------
+  common_pitfalls:
+    description: "Commonly missed data flows"
+
+    categories:
+      - pitfall: "Sensitive data in error responses"
+        example: "Error message contains user email"
+        check: "Review all error handling paths"
+
+      - pitfall: "Sensitive data in logs"
+        example: "Debug logs contain request content"
+        check: "Review logging statements"
+
+      - pitfall: "Sensitive data in cache"
+        example: "User data cached directly"
+        check: "Review cache operations"
+
+      - pitfall: "Sensitive data in temporary variables"
+        example: "Decrypted password stored in a variable"
+        check: "Review password/key handling"
+
+      - pitfall: "Data leakage during serialization"
+        example: "Whole-object serialization includes sensitive fields"
+        check: "Review serialization operations"
+
+      - pitfall: "Data leakage in debug code"
+        example: "Debug output contains secrets"
+        check: "Review debug code"

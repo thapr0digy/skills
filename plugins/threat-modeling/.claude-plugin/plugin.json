@@ -1,0 +1,8 @@
+{
+  "name": "threat-modeling",
+  "version": "3.2.0",
+  "description": "AI-native 8-phase STRIDE threat modeling skill. Produces risk assessment reports, DFD diagrams, threat inventories, attack path validation, mitigation plans, and pentest plans. Supports --output=<path> for custom output directory.",
+  "author": {
+    "name": "thapr0digy"
+  }
+}
