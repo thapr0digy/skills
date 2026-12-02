@@ -160,6 +160,15 @@
         "name": "thapr0digy"
       },
       "source": "./plugins/polish-review"
+    },
+    {
+      "name": "finding-sentinel",
+      "version": "0.1.0",
+      "description": "Two-phase validation of security findings against actual source code: confirms each finding exists, reclassifies severity from exploitability evidence, and maintains a cumulative threat model document.",
+      "author": {
+        "name": "thapr0digy"
+      },
+      "source": "./plugins/finding-sentinel"
     }
   ]
 }
