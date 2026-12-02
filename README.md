@@ -23,6 +23,7 @@ Then install individual plugins:
 | [vuln-scan](plugins/vuln-scan/) | Autonomous 8-phase vulnerability scanning pipeline (recon, threat model, static analysis, LLM review, dep scan, secret detection, validation, reporting). |
 | [secret-scan](plugins/secret-scan/) | Standalone secret scanning with trufflehog. Can append results to existing vuln-scan reports. |
 | [dep-graph](plugins/dep-graph/) | Scans a parent directory of git repos and generates an interactive D3.js dependency graph. |
+| [finding-sentinel](plugins/finding-sentinel/) | Validates security findings against actual source code, reclassifies severity from exploitability evidence, and maintains a cumulative threat model. |
 
 ### Development Workflow
 
